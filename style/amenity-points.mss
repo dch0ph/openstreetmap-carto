@@ -3,8 +3,8 @@
 @shop-icon: #ac39ac;
 @shop-text: #939;
 @transportation-icon: #0092da;
-@transportation-restricted: lighten(desaturate(@transportation-icon, 50%), 18%);
- @transportation-text: #0066ff;
+@transportation-restricted: #bcd5f2;   // 35% away from white towards @transportation-icon in Lab model
+@transportation-text: #0066ff;
 @accommodation-icon: @transportation-icon;
 @accommodation-text: @transportation-text;
 @airtransport: #8461C4; //also ferry_terminal
@@ -1467,16 +1467,46 @@
   }
 
   [feature = 'amenity_parking'] {
-    [zoom >= 15][way_pixels > 750][int_normalparking = 'yes'],
-    [zoom >= 17][int_normalparking = 'yes'],
-    [zoom >= 18] {
-      marker-file: url('symbols/amenity/parking.svg');
-      [int_normalparking != 'yes'] { marker-file: url('symbols/amenity/parking_subtle.svg'); }
-      marker-clip: false;
-      marker-fill: @transportation-icon;
-      [int_access = 'restricted'] { 
-        [int_normalparking = 'yes'] { marker-file: url('symbols/amenity/parking_private.svg'); }
-        marker-fill: @transportation-restricted;
+    [zoom >= 15][way_pixels > 750][int_parking = 'INT-normal'],
+    [zoom >= 16][int_parking = 'INT-normal'][capacity >= 100],
+    [zoom >= 17][int_parking = 'INT-normal'][capacity >= 10],
+    [zoom >= 18][capacity > 3],
+    [zoom >= 18][capacity = null],
+    [zoom >= 19] {
+      [int_parking = 'INT-normal'] {
+        shield-file: url('symbols/amenity/parking.svg');
+        shield-fill: @transportation-icon;
+        [int_accessparking = 'restricted'] { 
+          shield-fill: @transportation-restricted;
+        }
+        [int_accessparking = 'private'] { 
+          [int_parking = 'INT-normal'] { shield-file: url('symbols/amenity/parking_private.svg'); }
+          shield-fill: @transportation-restricted;
+        }
+        shield-face-name: @standard-font;
+        shield-size: 9;
+        shield-halo-radius: @standard-halo-radius;
+        shield-halo-fill: @standard-halo-fill;
+        shield-unlock-image: true;
+
+        [capacity != null] {
+          shield-name: "[capacity]";
+          shield-text-dx: -8;
+          shield-text-dy: -4;
+          shield-horizontal-alignment: 'right'; 
+        } 
+        
+//        [int_accessparking = 'customers'] {
+//          [int_parking = 'INT-normal'] { marker-file: url('symbols/amenity/parking_customers.svg'); }
+//          [int_parking != 'INT-normal'] { marker-fill: @transportation-restricted; } 
+//        }
+      }
+      [int_parking != 'INT-normal'] {
+        marker-file: url('symbols/amenity/parking_subtle.svg');
+        marker-fill: @transportation-icon;
+        [int_parking = 'restricted'] { 
+          marker-fill: @transportation-restricted;
+        }
       }
     }
   }
@@ -2902,7 +2932,7 @@
       text-line-spacing: @standard-line-spacing-size;
       text-fill: @transportation-text;
       text-dy: 7;
-      [int_normalparking = 'yes'] { text-dy: 9 }
+      [int_parking = 'INT-normal'] { text-dy: 9 }
       text-face-name: @standard-font;
       text-halo-radius: @standard-halo-radius;
       text-halo-fill: @standard-halo-fill;
@@ -2916,7 +2946,7 @@
   [feature = 'amenity_bicycle_parking'],
   [feature = 'amenity_motorcycle_parking'],
   [feature = 'amenity_parking_entrance'][parking = 'underground'] {
-    [zoom >= 15][way_pixels > 3000],
+    [zoom >= 16][way_pixels > 3000],
     [zoom >= 18] {
       text-name: "[name]";
       text-size: @standard-font-size;
